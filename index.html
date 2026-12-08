@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23060b17'/%3E%3Cpath d='M16 5l9 11-9 11-9-11z' fill='%23f4c95d'/%3E%3C/svg%3E">
+<title>Seven Pines Grand — interactive hotel demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="js/vendor/psv/core.css">
+<link rel="stylesheet" href="js/vendor/psv/markers-plugin.css">
+<link rel="stylesheet" href="js/vendor/psv/virtual-tour-plugin.css">
+<link rel="stylesheet" href="js/vendor/psv/map-plugin.css">
+<link rel="stylesheet" href="css/style.css">
+<!-- Libraries are vendored in js/vendor (no CDN). The import map lets the browser resolve them without a build step. -->
+<script type="importmap">
+{"imports":{
+ "three":"./js/vendor/three/three.module.min.js",
+ "three/addons/controls/OrbitControls.js":"./js/vendor/three/addons/controls/OrbitControls.js",
+ "three/addons/loaders/GLTFLoader.js":"./js/vendor/three/addons/loaders/GLTFLoader.js",
+ "three/addons/loaders/DRACOLoader.js":"./js/vendor/three/addons/loaders/DRACOLoader.js",
+ "three/addons/loaders/HDRLoader.js":"./js/vendor/three/addons/loaders/HDRLoader.js",
+ "three/addons/utils/BufferGeometryUtils.js":"./js/vendor/three/addons/utils/BufferGeometryUtils.js",
+ "three/addons/utils/SkeletonUtils.js":"./js/vendor/three/addons/utils/SkeletonUtils.js",
+ "@photo-sphere-viewer/core":"./js/vendor/psv/core.js",
+ "@photo-sphere-viewer/markers-plugin":"./js/vendor/psv/markers-plugin.js",
+ "@photo-sphere-viewer/virtual-tour-plugin":"./js/vendor/psv/virtual-tour-plugin.js",
+ "@photo-sphere-viewer/gyroscope-plugin":"./js/vendor/psv/gyroscope-plugin.js",
+ "@photo-sphere-viewer/autorotate-plugin":"./js/vendor/psv/autorotate-plugin.js",
+ "@photo-sphere-viewer/map-plugin":"./js/vendor/psv/map-plugin.js"
+}}
+</script>
+</head>
+<body>
+<noscript><p style="padding:40px">This 360° tour needs JavaScript.</p></noscript>
+
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true">◇</span><div><b data-hotel="name">Seven Pines Grand</b><small data-hotel="place">Fern Hill, Ooty · Fictional demo hotel</small></div></div>
+  <span class="pill" data-hotel="tagline">Interactive hotel demo · fictional property and sample data</span>
+  <div class="sp"></div>
+  <div class="seg" id="tod" role="group" aria-label="Time of day for this scene" hidden>
+    <button type="button" data-t="day" aria-pressed="true">Day</button><button type="button" data-t="night" aria-pressed="false">Night</button>
+  </div>
+  <button type="button" class="ghost" id="viewBtn" hidden>3D hotel</button>
+  <button type="button" class="ghost" id="panelBtn" aria-expanded="false" aria-controls="panel" hidden>Rooms &amp; booking</button>
+</header>
+
+<div id="app" data-mode="hero">
+  <video id="heroVid" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1920&q=82" tabindex="-1" aria-hidden="true" hidden></video>
+  <div class="vig"></div>
+
+  <section id="hero">
+    <div class="in">
+      <p class="eyebrow"><span data-hotel="name">Seven Pines Grand</span> · <span data-hotel="place">Fern Hill, Ooty</span></p>
+      <h1>Explore seven floors.<br>Find your room.</h1>
+      <p>Explore the grounds, open a floor, check sample availability room by room, then step into a room preview before making a booking request.</p>
+      <div class="heroBtns">
+        <button type="button" class="cta" id="start">Start the tour</button>
+        <button type="button" class="ghost big" id="open3d">Explore the hotel in 3D</button>
+        <button type="button" class="ghost big" id="liveBtn" hidden>Live view</button>
+      </div>
+      <p class="wx" id="wx" hidden></p>
+      <p class="note" data-hotel="heroNote">Pitch preview · illustrative, not yet approved by the hotel.</p>
+      <p class="msg" id="startMsg" role="alert"></p>
+    </div>
+  </section>
+
+  <div id="tour" hidden>
+    <div id="psv" aria-label="360° tour. Drag or use the arrow keys to look around, plus and minus to zoom."></div>
+    <section id="roomPreview" hidden aria-label="Sample room and hotel detail photos">
+      <img id="roomPhoto" alt="" loading="eager" decoding="async">
+      <div class="roomPhotoShade" aria-hidden="true"></div>
+      <div class="roomPhotoInfo glass">
+        <p class="eyebrow">Online stock photo · demo only</p>
+        <h2 id="roomPhotoTitle">Room view</h2>
+        <p id="roomPhotoNote">Example image; it may not match the fictional hotel.</p>
+        <div id="roomViews" class="roomViews" role="group" aria-label="View room details"></div>
+      </div>
+    </section>
+    <div id="blur" aria-hidden="true"></div>
+    <div id="sceneBar">
+      <small id="sceneCount"></small>
+      <h2 id="sceneTitle" aria-live="polite"></h2>
+      <p class="hint">Drag to look around · scroll, pinch or double-click to zoom · tap the arrows to walk · tap i for details</p>
+    </div>
+
+    <aside id="panel" class="glass" hidden aria-label="Rooms and booking">
+      <button type="button" class="xbtn" id="panelClose" aria-label="Close the rooms panel">×</button>
+      <p class="eyebrow">Rooms &amp; booking</p>
+      <h2>Choose your room</h2>
+      <p class="tbcNote" id="panelTbc"></p>
+      <div class="typeList" id="types" role="group" aria-label="Room type"></div>
+      <div class="seg" id="beds" role="group" aria-label="Bed type"></div>
+      <p class="fine" id="bedTxt"></p>
+      <div class="stay">
+        <label>Check-in<input type="date" id="cin"></label>
+        <label>Check-out<input type="date" id="cout"></label>
+        <label class="w">Guests<select id="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+      </div>
+      <p class="msg" id="stayMsg" role="alert"></p>
+      <div class="av" aria-labelledby="avH">
+        <p class="eyebrow" id="avH">Availability for your dates</p>
+        <p class="asof" id="avAsOf" role="status"></p>
+        <ul class="avList" id="avList"></ul>
+      </div>
+      <div class="px"><b id="pr"></b><small id="prs"></small></div>
+      <p class="why" id="why" hidden></p>
+      <button type="button" class="cta" id="reserve">Reserve this room</button>
+      <details id="amenD"><summary>In this room</summary><ul id="amenList"></ul></details>
+      <details id="sceneD"><summary>All scenes</summary><div id="sceneList" class="sceneList"></div></details>
+    </aside>
+  </div>
+
+  <div id="resort" hidden>
+    <div id="resort3d" class="resortStage"></div>
+    <div id="resHud" class="glass" role="status" aria-live="polite">Hover a building to begin</div>
+    <aside id="resPanel" class="glass" aria-label="Hotel floors and rooms">
+      <p class="eyebrow">3D hotel</p>
+      <h2 id="resTitle">Whole hotel</h2>
+      <p class="tbcNote" id="resTbc"></p>
+      <p class="asof" id="resAsOf"></p>
+      <button type="button" class="ghost" id="resBack" hidden>← Whole hotel</button>
+      <p class="fine resSection">Camera views</p>
+      <div class="sceneList" id="resViews" role="group" aria-label="Camera views"></div>
+      <button type="button" class="ghost" id="resExplode" aria-pressed="false">Separate the floors</button>
+      <div class="sceneList" id="resBuildings" role="group" aria-label="Buildings"></div>
+      <div class="sceneList" id="resRooms" role="group" aria-label="Rooms" hidden></div>
+      <p class="fine">Drag to turn · scroll or pinch to zoom · select a floor to show its rooms, then choose a room to open its sample 360° tour. The lists work by keyboard too.</p>
+    </aside>
+  </div>
+</div>
+
+<div id="liveDlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="liveT">
+  <div class="dlgIn glass">
+    <button type="button" class="xbtn" id="liveX" aria-label="Close the live view">×</button>
+    <p class="eyebrow">Live view</p>
+    <h2 id="liveT">Outdoor view</h2>
+    <p class="liveNote"><b>Public outdoor view only. No cameras inside rooms.</b></p>
+    <video id="liveVid" controls playsinline muted></video>
+    <p class="msg" id="liveMsg" role="status"></p>
+  </div>
+</div>
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="sheetIn" id="sheetIn"></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/hotel.config.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

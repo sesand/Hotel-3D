@@ -1,0 +1,14 @@
+{
+  "_about": "Fictional Seven Pines Grand demo inventory. Sample bookings only; never use for real reservations.",
+  "updated": "2026-12-08T09:00:00+05:30",
+  "sample": true,
+  "rooms": {
+    "101": { "blocked": [["2026-12-20", "2026-12-23"]] }, "102": { "blocked": [] }, "103": { "blocked": [] }, "104": { "blocked": [] },
+    "201": { "blocked": [] }, "202": { "blocked": [["2026-12-20", "2026-12-22"]] }, "203": { "blocked": [] }, "204": { "blocked": [] },
+    "301": { "blocked": [] }, "302": { "blocked": [] }, "303": { "blocked": [] }, "304": { "blocked": [["2026-12-26", "2026-12-29"]] },
+    "401": { "blocked": [] }, "402": { "blocked": [["2026-12-21", "2026-12-24"]] }, "403": { "blocked": [] }, "404": { "blocked": [] },
+    "501": { "blocked": [] }, "502": { "blocked": [] }, "503": { "blocked": [["2026-12-20", "2026-12-23"]] }, "504": { "blocked": [] },
+    "601": { "blocked": [] }, "602": { "blocked": [] }, "603": { "blocked": [] }, "604": { "blocked": [["2026-12-25", "2026-12-28"]] },
+    "701": { "blocked": [] }, "702": { "blocked": [["2026-12-20", "2026-12-22"]] }, "703": { "blocked": [] }, "704": { "blocked": [] }
+  }
+}

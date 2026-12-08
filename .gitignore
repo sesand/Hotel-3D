@@ -1,0 +1,16 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Dependencies and logs (the site has no build step; libraries are vendored in js/vendor)
+node_modules/
+npm-debug.log*
+*.log
+
+# Local secrets and settings
+.env
+.env.*
+.claude/settings.local.json

@@ -1,0 +1,14 @@
+Third-party code in this folder (copied unchanged except for removed source-map comments).
+
+Photo Sphere Viewer 5.15.1 and its plugins (core, markers, virtual-tour, gyroscope, autorotate, map)
+  MIT licence. Copyright 2014-2015 Jeremy Heleine, 2015-2026 Damien "Mistic" Sorel.
+  https://photo-sphere-viewer.js.org/   (source: npm packages @photo-sphere-viewer/*)
+
+three.js r185 (three.module.min.js, three.core.min.js, addons and Draco decoder files under js/vendor/three/)
+  MIT licence. Copyright 2010-2026 three.js authors.
+  https://threejs.org/
+
+To update: npm install the same package versions and copy each package's index.module.js and index.css here.
+
+
+hls.js 1.7.4 (Apache-2.0, Dailymotion), js/vendor/hls/. Used for the optional live outdoor view.
